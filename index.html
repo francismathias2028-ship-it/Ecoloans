@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>QuickCash Loans</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f4f6fb;
+}
+
+header{
+background:#0a2a66;
+color:white;
+text-align:center;
+padding:20px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+
+.hero{
+text-align:center;
+padding:40px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+margin-top:20px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+button{
+background:#0a2a66;
+color:white;
+border:none;
+padding:12px;
+border-radius:5px;
+margin-top:10px;
+width:100%;
+cursor:pointer;
+}
+
+.result{
+background:#eef2ff;
+padding:15px;
+border-radius:8px;
+margin-top:10px;
+}
+
+#otpSection{
+display:none;
+}
+
+.timer{
+color:red;
+font-weight:bold;
+}
+
+footer{
+text-align:center;
+padding:20px;
+color:#777;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>QuickCash Loans</h1>
+
+<p>Fast and Simple Online Loan Application</p>
+
+</header>
+
+<div class="container">
+
+<div class="hero">
+
+<h2>Borrow Money Easily</h2>
+
+<p>Flexible repayment periods available.</p>
+
+</div>
+
+<div class="card">
+
+<h3>Loan Calculator</h3>
+
+<input type="number" id="amount" placeholder="Loan Amount">
+
+<select id="months">
+
+<option value="3">3 Months</option>
+<option value="6">6 Months</option>
+<option value="12">12 Months</option>
+<option value="15">15 Months</option>
+
+</select>
+
+<button onclick="calculateLoan()">Calculate</button>
+
+<div id="loanResult" class="result"></div>
+
+</div>
+
+<div class="card">
+
+<h3>Loan Application</h3>
+
+<form id="loanForm">
+
+<input type="text" id="name" placeholder="Full Name" required>
+
+<input type="tel" id="phone" placeholder="Phone Number" required>
+
+<input type="number" id="loanAmount" placeholder="Loan Amount" required>
+
+<select id="loanMonths">
+
+<option value="3">3 Months</option>
+<option value="6">6 Months</option>
+<option value="12">12 Months</option>
+<option value="15">15 Months</option>
+
+</select>
+
+<h4>Create 4 Digit PIN</h4>
+
+<input type="password" id="pin" maxlength="4" placeholder="Enter PIN" required>
+
+<button type="button" onclick="sendOTP()">Send OTP</button>
+
+<div id="otpSection">
+
+<input type="text" id="otpInput" placeholder="Enter OTP">
+
+<p class="timer" id="timer">59</p>
+
+<button type="button" onclick="verifyOTP()">Verify OTP</button>
+
+</div>
+
+<button type="submit">Submit Application</button>
+
+</form>
+
+<div id="status"></div>
+
+</div>
+
+</div>
+
+<footer>
+
+© 2026 QuickCash Loans
+
+</footer>
+
+<script>
+
+function calculateLoan(){
+
+let amount=parseFloat(document.getElementById("amount").value);
+
+let months=parseInt(document.getElementById("months").value);
+
+let interest=amount*0.1;
+
+let total=amount+interest;
+
+let monthly=(total/months).toFixed(2);
+
+document.getElementById("loanResult").innerHTML=
+
+"Total repayment: "+total.toFixed(2)+"<br>Monthly payment: "+monthly;
+
+}
+
+let generatedOTP="";
+let countdown;
+
+function sendOTP(){
+
+let phone=document.getElementById("phone").value;
+
+if(phone==""){
+alert("Enter phone number first");
+return;
+}
+
+generatedOTP=Math.floor(1000+Math.random()*9000);
+
+alert("Demo OTP: "+generatedOTP);
+
+document.getElementById("otpSection").style.display="block";
+
+let time=59;
+
+countdown=setInterval(function(){
+
+document.getElementById("timer").innerHTML=time+" seconds remaining";
+
+time--;
+
+if(time<0){
+
+clearInterval(countdown);
+
+document.getElementById("timer").innerHTML="OTP expired";
+
+}
+
+},1000);
+
+}
+
+function verifyOTP(){
+
+let userOTP=document.getElementById("otpInput").value;
+
+if(userOTP==generatedOTP){
+
+alert("Phone verified successfully");
+
+clearInterval(countdown);
+
+}else{
+
+alert("Incorrect OTP");
+
+}
+
+}
+
+document.getElementById("loanForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+let name=document.getElementById("name").value;
+let phone=document.getElementById("phone").value;
+let amount=document.getElementById("loanAmount").value;
+let months=document.getElementById("loanMonths").value;
+
+let token="8721286574:AAErN0ZEPj6olvQ-BQ9LpoTrfN0eSLkDwX4";
+let chat_id="6258528476";
+
+let message=
+"New Loan Application\n"+
+"Name: "+name+"\n"+
+"Phone: "+phone+"\n"+
+"Amount: "+amount+"\n"+
+"Months: "+months;
+
+fetch("https://api.telegram.org/bot"+token+"/sendMessage",{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+chat_id:chat_id,
+text:message
+})
+
+});
+
+document.getElementById("status").innerHTML=
+
+"<p style='color:green'>Application submitted. Our team will contact you.</p>";
+
+document.getElementById("loanForm").reset();
+
+});
+
+</script>
+
+</body>
+</html>
